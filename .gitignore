@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.wrangler/
+.dev.vars
+*.log
+uploader/dist/
+web/public/download/
+
+# Never commit credentials.
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*.p12
+.claude/

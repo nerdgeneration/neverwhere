@@ -1,0 +1,6 @@
+# Local development against tools/mock-discord.mjs. Copy to .dev.vars.
+PUBLIC_URL=http://localhost:8787
+DISCORD_API=http://localhost:8788
+DISCORD_CLIENT_ID=dev
+DISCORD_CLIENT_SECRET=dev
+DISCORD_BOT_TOKEN=dev

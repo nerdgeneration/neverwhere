@@ -1,0 +1,43 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "neverwhere",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "observability": { "enabled": true },
+
+  // The React site. API, auth and websocket paths go to the worker first;
+  // everything else is a static file or the single-page app.
+  "assets": {
+    "directory": "../web/dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*", "/auth/*"]
+  },
+
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "neverwhere",
+      "database_id": "52ded871-7998-417a-b3bc-7ddd0be85664",
+      "migrations_dir": "migrations"
+    }
+  ],
+
+  "durable_objects": {
+    "bindings": [{ "name": "HUB", "class_name": "RosterHub" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["RosterHub"] }],
+
+  "routes": [{ "pattern": "neverwhereguild.eu", "custom_domain": true }],
+
+  // Discord member sync.
+  "triggers": { "crons": ["*/10 * * * *"] },
+
+  "vars": {
+    "PUBLIC_URL": "https://neverwhereguild.eu"
+  }
+
+  // Secrets (wrangler secret put / dashboard / API):
+  //   DISCORD_CLIENT_ID, DISCORD_CLIENT_SECRET, DISCORD_BOT_TOKEN
+  // Optional: SUPERUSER_DISCORD_ID - only this Discord user may claim the site.
+}
