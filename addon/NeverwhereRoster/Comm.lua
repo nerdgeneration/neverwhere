@@ -48,6 +48,10 @@ end)
 NS.On("CHAT_MSG_ADDON", function(prefix, payload, channel, sender)
   prefix, payload, channel, sender = NS.Safe(prefix), NS.Safe(payload), NS.Safe(channel), NS.Safe(sender)
   if prefix ~= PREFIX or channel ~= "GUILD" or type(payload) ~= "string" or type(sender) ~= "string" then return end
+  -- The game echoes our own messages back; those are logged when sent.
+  if NS.Log and NS.ResolveKey(NS.FullName(sender)) ~= NS.ResolveKey(NS.PlayerKey(), Call(UnitGUID, "player")) then
+    NS.Log("in", sender, payload)
+  end
   if NS.SyncReceive(sender, payload) then return end
   Receive(sender, payload)
 end)

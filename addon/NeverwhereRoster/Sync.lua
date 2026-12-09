@@ -323,12 +323,14 @@ local function Pump()
   local ok, result = pcall(C_ChatInfo.SendAddonMessage, PREFIX, text, "GUILD")
   -- Newer clients answer with a result code (0 is success), older with true.
   if not ok or result == false or (type(result) == "number" and result ~= 0) then
+    if NS.Log then NS.Log("failed", nil, text) end
     table.insert(q, 1, text)
     backoff = math.min(60, (backoff or 2.5) * 2)
     C_Timer.After(backoff, Pump)
     return
   end
   backoff = nil
+  if NS.Log then NS.Log("out", nil, text) end
   C_Timer.After(SEND_INTERVAL, Pump)
 end
 

@@ -30,13 +30,25 @@ function RunTimers(seconds)
   end
   clock = stop
 end
+-- Any widget method the mock does not know is accepted and returns another
+-- such widget, which is enough to run window-building code for errors.
+local widget = {}
+widget.__index = function() return function() return setmetatable({}, widget) end end
+UIParent, UISpecialFrames = setmetatable({}, widget), {}
+function date() return "12:00:00" end
 function CreateFrame()
-  local f = { events = {} }
+  local f = setmetatable({ events = {}, added = {} }, widget)
+  function f:AddMessage(line) self.added[#self.added + 1] = line end
+  function f:Clear() self.added = {} end
+  function f:IsShown() return self.shown or false end
+  function f:Show() self.shown = true end
+  function f:Hide() self.shown = false end
   function f:RegisterEvent(e) if e == "NOT_A_REAL_EVENT" then error("unknown event") end self.events[e] = true end
   function f:SetScript(_, fn) self.handler = fn end
   frames[#frames + 1] = f
   return f
 end
+function LogFrames() return frames end
 function Fire(event, ...)
   for _, f in ipairs(frames) do if f.events[event] and f.handler then f.handler(f, event, ...) end end
 end

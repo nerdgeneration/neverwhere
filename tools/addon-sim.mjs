@@ -41,6 +41,19 @@ if SCENARIO.recipes then
 end
 RunTimers(200)
 assert(SCENARIO.sent, "nothing was said on the guild channel")
+-- /nwlogs: the window builds, and shows what went by before it was opened.
+SlashCmdList.NEVERWHERELOG("")
+do
+  local shown
+  for _, f in ipairs(LogFrames()) do if #f.added > 0 then shown = f.added end end
+  assert(shown, "the log window is empty")
+  local text = table.concat(shown, " / ")
+  assert(text:find("-> guild", 1, true), "no outgoing message in the log")
+  if SCENARIO.units.target then assert(text:find("<- ", 1, true), "no incoming message in the log") end
+  if NAME == "thrall" then assert(text:find("professions card", 1, true) and text:find("addon before 1.2", 1, true), text) end
+  SlashCmdList.NEVERWHERELOG("clear")
+  SlashCmdList.NEVERWHERELOG("")
+end
 SCENARIO.leaving = true
 Fire("PLAYER_LOGOUT")
 RunTimers(5)
