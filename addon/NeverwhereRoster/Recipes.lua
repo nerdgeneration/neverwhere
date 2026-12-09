@@ -25,6 +25,7 @@ local function Store(profession, rank, list)
   table.sort(list, function(a, b) return a.name < b.name end)
   d.recipes[profession] = { ts = NS.Now(), rank = rank, list = list }
   NS.Touch()
+  if NS.SyncOwnChanged then NS.SyncOwnChanged() end
   if NS.debug then NS.Print(("Recorded %d %s recipes."):format(#list, profession)) end
 end
 

@@ -140,6 +140,7 @@ function NS.SnapshotSelf(reason)
 
   NS.Touch()
   NS.MergeOwnCharacter()
+  if NS.SyncOwnChanged then NS.SyncOwnChanged() end
   return c
 end
 

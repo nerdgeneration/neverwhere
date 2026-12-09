@@ -1,7 +1,7 @@
 import { withRecipeProfessions } from "./detail";
 import { Hono, type Context } from "hono";
 import { deleteCookie, getCookie, setCookie } from "hono/cookie";
-import { getConfig, loadView, logEvent, now, randomHex, runAll, setConfigStmt, sha256 } from "./db";
+import { accountGroups, getConfig, loadView, logEvent, now, randomHex, runAll, setConfigStmt, sha256 } from "./db";
 import { authorizeUrl, botDiagnosis, botGuilds, guildMember, guildRoles, memberStmt, syncMembers, userFromCode } from "./discord";
 import { broadcast, connect, RosterHub } from "./hub";
 import { ingestUpload, UploadError } from "./ingest";
@@ -305,13 +305,14 @@ function characterJson(row: CharacterRow, viewer: Viewer, recipes: RecipeCounts)
 }
 
 async function ownership(env: Env) {
-  const [members, chars] = await env.DB.batch([
+  const [members, chars, accounts] = await env.DB.batch([
     env.DB.prepare("SELECT * FROM members WHERE in_role = 1"),
     env.DB.prepare("SELECT * FROM characters"),
+    env.DB.prepare("SELECT chars FROM accounts"),
   ]);
   const m = members.results as MemberRow[];
   const ch = chars.results as CharacterRow[];
-  return { members: m, chars: ch, owners: resolveOwners(m, ch) };
+  return { members: m, chars: ch, owners: resolveOwners(m, ch, accountGroups(accounts.results as { chars: string }[])) };
 }
 
 app.get("/api/players/:id", async (c) => {
@@ -617,6 +618,7 @@ app.post("/api/admin/reset-guild", async (c) => {
   await mutate(c.env, [
     c.env.DB.prepare("DELETE FROM characters"),
     c.env.DB.prepare("DELETE FROM recipes"),
+    c.env.DB.prepare("DELETE FROM accounts"),
     c.env.DB.prepare("DELETE FROM config WHERE key IN ('wow_guild', 'roster_ts')"),
   ]);
   await logEvent(c.env, "config", c.get("viewer").name, "WoW guild data cleared");

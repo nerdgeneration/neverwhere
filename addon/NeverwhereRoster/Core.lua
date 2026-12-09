@@ -4,7 +4,7 @@
 
 local ADDON, NS = ...
 
-NS.VERSION = "1.1.1"
+NS.VERSION = "1.2.0"
 NS.SCHEMA = 1
 
 -- ---------------------------------------------------------------- helpers
@@ -203,7 +203,9 @@ SlashCmdList.NEVERWHEREROSTER = function(msg)
         if m.detail and m.detail.gear then detailed = detailed + 1 end
       end
     end
-    NS.Print(("v%s - %d guild members recorded, %d with gear."):format(NS.VERSION, members, detailed))
+    local cards = 0
+    for _ in pairs(g and g.cards or {}) do cards = cards + 1 end
+    NS.Print(("v%s - %d guild members recorded, %d with gear, %d shared cards."):format(NS.VERSION, members, detailed, cards))
     NS.Print("Data is saved when you log out or /reload. Commands: /nwr scan, /nwr debug")
   end
 end

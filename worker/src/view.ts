@@ -51,13 +51,34 @@ const ALT_HINT = /\b(alt|alts|twink|main|bank|banker|mule)\b/i;
 const MAIN_HINT = /\bmain\b/i;
 
 /**
+ * Characters on the same WoW account share an owner: once one of them is
+ * matched, the rest follow. A character claimed by two accounts is ignored,
+ * and so is an account whose characters point at different people.
+ */
+function spreadOverAccounts(owners: Map<string, string>, accounts: string[][]): void {
+  const seen = new Map<string, number>();
+  for (const group of accounts) for (const key of new Set(group)) seen.set(key, (seen.get(key) ?? 0) + 1);
+  for (const group of accounts) {
+    const keys = group.filter((key) => seen.get(key) === 1);
+    const found = new Set(keys.map((key) => owners.get(key)).filter((id): id is string => !!id));
+    if (found.size !== 1) continue;
+    const [owner] = found;
+    for (const key of keys) if (!owners.has(key)) owners.set(key, owner);
+  }
+}
+
+/**
  * Decide who each character belongs to. In order of trust:
  *  1. an explicit owner (set by the uploader app or by hand on the site);
  *  2. the character's name appears in the member's Discord name;
- *  3. the guild note points at another character ("alt of Thrall"), whose
+ *  3. it is on the same WoW account as a character that has an owner
+ *     (`accounts`: lists of character keys, as announced by the addon);
+ *  4. the guild note points at another character ("alt of Thrall"), whose
  *     owner it then shares.
  */
-export function resolveOwners(members: MemberLite[], chars: CharLite[]): Map<string, string> {
+export function resolveOwners(members: MemberLite[], chars: CharLite[], accounts: string[][] = []): Map<string, string> {
+  const known = new Set(chars.map((c) => c.key));
+  accounts = accounts.map((group) => group.filter((key) => known.has(key))).filter((group) => group.length > 1);
   const owners = new Map<string, string>();
   const memberIds = new Set(members.map((m) => m.id));
   const byName = new Map<string, CharLite[]>();
@@ -93,7 +114,10 @@ export function resolveOwners(members: MemberLite[], chars: CharLite[]): Map<str
     if (ids.size === 1) owners.set(key, [...ids][0]);
   }
 
-  // 3. Notes that name another character. Repeat so chains resolve.
+  // 3. Same WoW account.
+  spreadOverAccounts(owners, accounts);
+
+  // 4. Notes that name another character. Repeat so chains resolve.
   const pointers = new Map<string, string>();
   for (const c of chars) {
     if (owners.has(c.key) || !c.note) continue;
@@ -114,6 +138,8 @@ export function resolveOwners(members: MemberLite[], chars: CharLite[]): Map<str
       if (owner && !owners.has(key)) owners.set(key, owner);
     }
   }
+  // A note may have linked one character of an account; bring the rest.
+  spreadOverAccounts(owners, accounts);
   return owners;
 }
 
@@ -136,8 +162,8 @@ function pickMain(m: MemberLite, chars: CharLite[]): CharLite | null {
   )[0];
 }
 
-export function buildView(members: MemberLite[], chars: CharLite[], officerRole: string | null = null): RosterView {
-  const owners = resolveOwners(members, chars);
+export function buildView(members: MemberLite[], chars: CharLite[], officerRole: string | null = null, accounts: string[][] = []): RosterView {
+  const owners = resolveOwners(members, chars, accounts);
   const owned = new Map<string, CharLite[]>();
   const unlinked: Record<string, UnlinkedRow> = {};
   for (const c of chars) {

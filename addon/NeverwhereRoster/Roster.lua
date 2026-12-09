@@ -96,6 +96,7 @@ function NS.ScanRoster()
 
   if NS.debug then NS.Print(("Scanned %d/%d guild members."):format(count, total)) end
   if NS.MergeOwnCharacter then NS.MergeOwnCharacter() end
+  if NS.SyncOwnChanged then NS.SyncOwnChanged() end
 end
 
 NS.On("GUILD_ROSTER_UPDATE", function()

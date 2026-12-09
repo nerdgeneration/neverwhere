@@ -28,7 +28,7 @@ export default function GetStarted() {
       <div className="page-head">
         <div>
           <h1>Addon &amp; uploader</h1>
-          <p className="subtle">Both are optional. Pick how much you want to share; you can change your mind at any time.</p>
+          <p className="subtle">Both are optional. Most people only need the addon. You can change your mind at any time.</p>
         </div>
       </div>
 
@@ -39,32 +39,36 @@ export default function GetStarted() {
           <ul>
             <li className="yes">Search and browse the whole roster any time</li>
             <li className="yes">Your characters still appear, from guild mates' uploads: name, level, class, rank and guild note</li>
-            <li className="maybe">Your gear shows only after a guild mate running both has been near you in game</li>
+            <li className="maybe">Your gear shows only after a guild mate running the addon has been near you in game</li>
             <li className="no">Your professions, skill levels and recipes are not shown</li>
             <li className="no">Characters are matched to you by name or guild note, or linked by hand</li>
           </ul>
         </section>
 
-        <section className="panel choice">
+        <section className="panel choice choice-best">
           <h2>Addon only</h2>
-          <p className="choice-lead">Share your professions in game.</p>
+          <p className="choice-lead">Nothing else to install. Recommended.</p>
           <ul>
-            <li className="yes">Everything under “Neither”</li>
-            <li className="yes">Your professions and skill levels, spec and item level reach the site through guild mates</li>
-            <li className="maybe">Only while a guild mate running both is online at the same time as you</li>
-            <li className="no">Your recipes, attributes and anything you record yourself stay on your PC</li>
+            <li className="yes">Your professions, skill levels, recipes and worn gear are shown</li>
+            <li className="yes">Guild mates can find you by what you can craft</li>
+            <li className="yes">Your alts are grouped with your main once one of them is linked to you</li>
+            <li className="yes">Addons pass this along in game, so it gets there even if you are never online with an uploader</li>
+            <li className="maybe">It arrives when a guild mate who runs the uploader next closes WoW, so allow a day or so</li>
+            <li className="maybe">Open each profession window once so its recipes can be recorded</li>
+            <li className="no">Attributes and talents stay on your PC</li>
           </ul>
         </section>
 
-        <section className="panel choice choice-best">
+        <section className="panel choice">
           <h2>Addon + uploader</h2>
-          <p className="choice-lead">The full picture, kept fresh.</p>
+          <p className="choice-lead">For those who keep the site fed.</p>
           <ul>
-            <li className="yes">Your gear, professions, recipes, attributes and talents, updated every time you close WoW</li>
-            <li className="yes">Guild mates can find you by what you can craft</li>
+            <li className="yes">Everything under “Addon only”, updated every time you close WoW</li>
+            <li className="yes">Also your attributes and talents</li>
             <li className="yes">Your characters are linked to your Discord name automatically</li>
-            <li className="yes">You keep the roster, and the gear of guild mates you meet, up to date for everyone</li>
+            <li className="yes">You carry everyone else's roster, professions and gear to the site</li>
             <li className="maybe">Windows only, and Windows may warn that the publisher is unknown</li>
+            <li className="maybe">The guild needs a few people doing this, not everyone</li>
           </ul>
         </section>
       </div>
@@ -87,8 +91,9 @@ export default function GetStarted() {
 
       <Panel title="Run the uploader">
         <p>
-          <strong>Neverwhere Uploader</strong> sits in the Windows tray. When you close WoW it sends the addon's data here; without it,
-          what your addon records never leaves your PC. The first time it runs it opens this site so you can link it to your Discord
+          <strong>Neverwhere Uploader</strong> sits in the Windows tray. When you close WoW it sends the addon's data here: your
+          own, and everything your addon has heard from guild mates' addons. Not everyone needs it, but nothing reaches the site
+          unless somebody runs it. The first time it runs it opens this site so you can link it to your Discord
           account.
         </p>
         <a className="btn btn-primary" href="/download/NeverwhereUploader.exe" download>

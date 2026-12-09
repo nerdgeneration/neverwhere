@@ -148,8 +148,9 @@ assert.deepEqual(row("Jaina Proudmoore").alts.map((a) => a.name), ["Kalecgos"]);
 assert.equal(row("Uther | Holy").main.name, "Uther");
 assert.deepEqual(row("Sylvanas").alts.map((a) => a.name), ["Nathanos"]);
 assert.equal(row("Fresh Recruit").main, null);
-assert.deepEqual(roster.unlinked.map((c) => c.name).sort(), ["Guldan", "Mysteryman", "Rexxar"]);
-step("characters are matched to Discord members by name and guild note");
+assert.deepEqual(row("Valeera").alts.map((a) => a.name), ["Rexxar"], "Rexxar is on Valeera's WoW account, says her addon");
+assert.deepEqual(roster.unlinked.map((c) => c.name).sort(), ["Guldan", "Mysteryman"]);
+step("characters are matched to Discord members by name, guild note and shared WoW account");
 
 let player = (await jaina.json("/api/players/1")).body;
 const thrall = player.characters[0];
@@ -166,7 +167,14 @@ assert.equal(uther.detail.spec, "Retribution");
 assert.equal(Object.keys(uther.detail.gear).length, 13);
 const anduin = (await jaina.json("/api/players/5")).body.characters[0];
 assert.deepEqual(anduin.detail.professions.map((p) => p.name), ["Alchemy", "Herbalism", "First Aid"]);
+const val = (await jaina.json("/api/players/6")).body.characters.find((ch) => ch.name === "Valeera");
+assert.deepEqual(val.detail.professions.map((p) => `${p.name} ${p.rank} ${p.recipes}`), ["Leatherworking 250 2", "Skinning 300 0"]);
+assert.deepEqual(val.detail.gear["16"], { id: 2092, name: "Worn Dagger", quality: 1, ilvl: 2, link: null });
+assert.equal(val.detail.spec, "Subtlety");
+const kits = (await jaina.json("/api/characters/Valeera-Stormrage/recipes/Leatherworking")).body;
+assert.deepEqual(kits.recipes.map((r) => r.name), ["Cured Heavy Hide", "Thick Armor Kit"]);
 step("detail pages carry own, inspected and guild-shared data; officer notes are super-user only");
+step("another player's addon supplies her professions, recipes and gear without her running the uploader");
 
 assert.deepEqual((await upload(markToken, sim("thrall"))).body, { ok: true, guilds: 1, members: 14, changed: 0 });
 step("re-uploading the same file changes nothing");

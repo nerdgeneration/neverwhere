@@ -1,8 +1,8 @@
 ## Interface: 16001
 ## Title: Neverwhere Roster
-## Notes: Records the guild roster, notes, gear and professions for the Neverwhere guild website.
+## Notes: Records the guild roster, notes, gear and professions for the Neverwhere guild website, and shares them with guild mates running the addon.
 ## Author: Neverwhere
-## Version: 1.1.1
+## Version: 1.2.0
 ## SavedVariables: NeverwhereRosterDB
 ## IconTexture: Interface\Icons\INV_Misc_Book_11
 ## X-Category: Guild
@@ -13,4 +13,5 @@ Roster.lua
 Character.lua
 Inspect.lua
 Recipes.lua
+Sync.lua
 Comm.lua

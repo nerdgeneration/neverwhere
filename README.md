@@ -23,11 +23,11 @@ Discord ◀── bot token (members, roles) + OAuth sign-in ──────�
 
 | Folder      | What it is |
 |-------------|------------|
-| `addon/`    | **NeverwhereRoster** addon (Interface 16001). Records every guild member (name, level, class, rank, notes, zone, last online), inspects guild mates in range for gear/spec/item level, records your own gear, professions, attributes and talents, and shares professions between addon users over the guild addon channel. |
+| `addon/`    | **NeverwhereRoster** addon (Interface 16001). Records every guild member (name, level, class, rank, notes, zone, last online), inspects guild mates in range for gear/spec/item level, records your own gear, professions, recipes, attributes and talents. Addons pass each other's professions, recipes, gear and account (alt) lists along over the guild addon channel, so they reach the site through whoever runs the uploader (see below). |
 | `uploader/` | **Neverwhere Uploader**, a Go tray app for Windows. Watches for WoW to exit (and for `/reload`) and uploads `NeverwhereRoster.lua`. Links to a Discord account through a browser approval page; no password or key to copy. |
 | `worker/`   | Cloudflare Worker: Discord sign-in, the Discord member/role sync (cron, every 10 min), upload ingest, D1 storage, and a Durable Object that pushes row/column diffs to browsers over a websocket. |
 | `web/`      | React site, served by the same Worker as static assets. |
-| `tools/`    | Local test harness: a mock Discord API, a mock WoW client that runs the real addon, and the end-to-end test. |
+| `tools/`    | Local test harness: a mock Discord API, a mock WoW client that runs the real addon (one client, or several sharing a guild channel), and the end-to-end test. |
 
 ## How access works
 
@@ -41,8 +41,26 @@ Discord ◀── bot token (members, roles) + OAuth sign-in ──────�
 
 1. Characters on the uploader's own WoW account belong to whoever linked that uploader.
 2. A character whose name appears in a member's Discord name (nickname, display name or username).
-3. A guild note that names another character ("alt of Thrall") shares that character's owner.
-4. Anything else is listed under *Unlinked characters*; members can claim their own, the super user can assign any.
+3. A character on the same WoW account as one that is already matched (each addon announces which guild characters
+   share its account).
+4. A guild note that names another character ("alt of Thrall") shares that character's owner.
+5. Anything else is listed under *Unlinked characters*; members can claim their own, the super user can assign any.
+
+## How addons share data in game
+
+Only a few people run the uploader, so addons carry each other's data to them. Each addon keeps "cards": per character
+one for professions and recipes and one for gear, and per account one listing its guild characters. A card has a
+version (when its author last changed it); the newest wins and unchanged cards are never resent.
+
+- At login an addon sends one message: a checksum of the cards it holds, in 32 buckets.
+- Where checksums differ, addons list the versions they hold in that bucket, ask for the cards they lack, and whoever
+  has them answers: the author straight away, anyone else after a random pause, and only if nobody got there first.
+- So a crafter and an uploader never need to be online together; any addon that met both is enough.
+- Sending is capped at one message a second, pauses in combat, backs off when the game refuses a message, and relayed
+  cards are limited per hour.
+
+Cards carry recipe and item ids; the addon looks up their names before upload and the server remembers them. The
+format is described at the top of `addon/NeverwhereRoster/Sync.lua` and read by `worker/src/cards.ts`.
 
 ## Local development
 
@@ -55,6 +73,7 @@ npm run dev                          # site + API on http://localhost:8787
 npm run e2e                          # end-to-end test (needs an empty local DB: tools/reset-local.sh)
 npm test                             # worker unit tests
 node tools/addon-sim.mjs thrall      # run the addon in a mock client, print its SavedVariables
+node tools/sync-sim.mjs --verbose    # several mock clients passing cards around, every message listed
 ```
 
 ## Deploying

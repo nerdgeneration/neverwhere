@@ -47,14 +47,29 @@ export async function runAll(env: Env, statements: D1PreparedStatement[], size =
   }
 }
 
+/** Lists of character keys that share a WoW account. */
+export function accountGroups(rows: { chars: string }[]): string[][] {
+  const out: string[][] = [];
+  for (const r of rows) {
+    try {
+      const keys = JSON.parse(r.chars);
+      if (Array.isArray(keys)) out.push(keys.filter((k): k is string => typeof k === "string"));
+    } catch {
+      // ignore a damaged row
+    }
+  }
+  return out;
+}
+
 export async function loadView(env: Env): Promise<RosterView> {
-  const [members, chars, officer] = await env.DB.batch([
+  const [members, chars, officer, accounts] = await env.DB.batch([
     env.DB.prepare("SELECT id, username, global_name, nick, avatar, main_character, roles FROM members WHERE in_role = 1"),
     env.DB.prepare("SELECT key, name, level, class, rank, rank_index, note, owner_id FROM characters"),
     env.DB.prepare("SELECT value FROM config WHERE key = 'officer_role_id'"),
+    env.DB.prepare("SELECT chars FROM accounts"),
   ]);
   const officerRole = (officer.results[0] as { value: string } | undefined)?.value ?? null;
-  return buildView(members.results as MemberLite[], chars.results as CharLite[], officerRole);
+  return buildView(members.results as MemberLite[], chars.results as CharLite[], officerRole, accountGroups(accounts.results as { chars: string }[]));
 }
 
 export async function sha256(text: string): Promise<string> {

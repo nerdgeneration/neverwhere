@@ -1,6 +1,7 @@
 -- A tiny stand-in for the WoW client API, enough to run the addon outside
 -- the game. SCENARIO (set by the caller) picks who is logged in.
 local S = SCENARIO
+math.randomseed(20261209)
 local clock, timers, frames = 1795000000, {}, {}
 
 function GetServerTime() return clock end
@@ -61,7 +62,9 @@ function GetGuildRosterMOTD() return "Raid Thursday" end
 function GetNumGuildMembers() return #S.roster end
 function GetGuildRosterInfo(i)
   local m = S.roster[i]
-  return m[1] .. "-" .. S.realm, m[4], m[5], m[2], m[3], m[7] or "Stormwind City", m[6] or "", m[8] or "", m[9] or false, 0, m[3], 0, 0, false, false, 4, "Player-1-" .. i
+  local online = m[9] or false
+  if S.online then online = S.online[m[1]] or false end -- set by the multi-client simulator
+  return m[1] .. "-" .. S.realm, m[4], m[5], m[2], m[3], m[7] or "Stormwind City", m[6] or "", m[8] or "", online, 0, m[3], 0, 0, false, false, 4, "Player-1-" .. i
 end
 function GetGuildRosterLastOnline(i) if S.roster[i][9] then return nil end return 0, 0, i % 5, i end
 C_GuildInfo = { GuildRoster = function() end, CanViewOfficerNote = function() return S.officer end }
@@ -108,7 +111,41 @@ C_PaperDollInfo = { GetInspectItemLevel = function() return 58.2 end }
 function UnitStat(_, i) return 100 + i, 110 + i * 7 end
 function UnitArmor() if S.leaving then return 0, 0 end; return 3000, 4321 end
 function UnitHealthMax() return 5230 end
-C_ChatInfo = { RegisterAddonMessagePrefix = function() end, SendAddonMessage = function(_, payload) S.sent = payload end }
+-- Everything said on the guild addon channel lands in S.outbox; the
+-- simulator hands it to the other clients. S.throttled makes sends fail.
+S.outbox = {}
+C_ChatInfo = {
+  RegisterAddonMessagePrefix = function() end,
+  SendAddonMessage = function(prefix, payload, channel)
+    assert(#payload <= 255, "addon message longer than 255 bytes")
+    assert(not payload:find("[%z|]"), "addon message with a character the game rejects")
+    if S.throttled then return 3 end
+    S.sent = payload
+    S.outbox[#S.outbox + 1] = payload
+    return 0
+  end,
+}
+function TakeOutbox()
+  local out = S.outbox
+  S.outbox = {}
+  return table.concat(out, "\n")
+end
+function InCombatLockdown() return S.combat or false end
+function UnitAffectingCombat() return S.combat or false end
+function IsEncounterInProgress() return false end
+C_Spell = { GetSpellName = function(id) return S.spells and S.spells[id] end }
+C_Item.GetItemNameByID = function(id) return S.items and S.items[id] end
+
+-- Load the addon files, as the game does at login.
+function LoadAddon()
+  local NS = {}
+  for _, f in ipairs(FILES) do
+    local chunk, err = load(f.src, "@" .. f.name)
+    if not chunk then error(err) end
+    chunk("NeverwhereRoster", NS)
+  end
+  ADDON_NS = NS
+end
 
 -- WoW's SavedVariables writer.
 local function ser(v, indent, out)

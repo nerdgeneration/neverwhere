@@ -25,7 +25,7 @@ const SOURCES: Record<string, string> = {
 function Gear({ character }: { character: Character }) {
   const gear = character.detail?.gear;
   if (!gear || Object.keys(gear).length === 0) {
-    return <p className="empty">No gear recorded yet. It is captured when a guild mate running the addon is near this character, or when its player uses the addon.</p>;
+    return <p className="empty">No gear recorded yet. It is captured when its player uses the addon, or when a guild mate running the addon is near this character.</p>;
   }
   return (
     <ul className="gear">
