@@ -1267,3 +1267,130 @@ h1 .tag-officer {
   margin-top: 4px;
   font-size: 0.9rem;
 }
+
+.talents-hint {
+  margin: 0 0 10px;
+  font-size: 0.9rem;
+}
+
+/* --------------------------------------------------------------- phones */
+
+/* The roster tables turn into a list of cards: one player (or character)
+   per block, columns stacked, nothing to scroll sideways. */
+@media (max-width: 640px) {
+  .topbar {
+    position: static;
+    gap: 6px 12px;
+  }
+  .brand {
+    font-size: 1.05rem;
+    gap: 8px;
+  }
+  .crest {
+    width: 30px;
+    height: 30px;
+  }
+  .topbar nav {
+    order: 3;
+    flex-basis: 100%;
+    height: auto;
+  }
+  .topbar-right {
+    gap: 10px;
+  }
+  .topbar-right .btn {
+    padding: 6px 12px;
+  }
+
+  .tabs {
+    padding-left: 0;
+  }
+  .tab {
+    padding: 8px 12px;
+    font-size: 0.95rem;
+    white-space: nowrap;
+  }
+  .result-count {
+    display: none;
+  }
+
+  .grid-panel {
+    overflow-x: visible;
+  }
+  .grid,
+  .grid thead,
+  .grid tbody {
+    display: block;
+    min-width: 0;
+  }
+  /* The sortable headings become a row of sort buttons. */
+  .grid thead tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 18px;
+    padding: 26px 16px 12px;
+    border-bottom: 1px solid var(--gold-edge);
+  }
+  .grid thead tr::before {
+    content: "Sort by";
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+  .grid th {
+    position: static;
+    width: auto;
+    padding: 0;
+    border: 0;
+    font-size: 0.74rem;
+  }
+  .grid th.col-go,
+  .grid-plain thead {
+    display: none;
+  }
+  .grid-hint {
+    padding: 26px 16px 4px;
+  }
+
+  .grid tbody tr {
+    display: block;
+    position: relative;
+    padding: 14px 40px 14px 16px;
+    border-bottom: 1px solid var(--line);
+  }
+  .grid tbody tr:last-child {
+    border-bottom: none;
+  }
+  .grid td {
+    display: block;
+    width: auto;
+    padding: 0;
+    border: 0;
+  }
+  .grid td + td {
+    margin-top: 10px;
+  }
+  .grid td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 3px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .grid td.cell-empty {
+    display: none;
+  }
+  .grid td.col-go {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    margin: 0;
+    transform: translateY(-50%);
+  }
+  .notes {
+    max-width: none;
+  }
+}

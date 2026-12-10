@@ -117,7 +117,7 @@ function PlayersTable({ rows, sort, onSort, reasons }: { rows: PlayerRow[]; sort
             <td className={`col-main${flash(p.id, "main")}`}>
               {p.main ? <CharName char={p.main} size="lg" /> : <span className="none">No character yet</span>}
             </td>
-            <td className={`col-alts${flash(p.id, "alts")}`}>
+            <td className={`col-alts${flash(p.id, "alts")}${p.alts.length ? "" : " cell-empty"}`} data-label="Alts">
               {p.alts.length ? (
                 <div className="alts">
                   {p.alts.map((a) => (
@@ -128,7 +128,7 @@ function PlayersTable({ rows, sort, onSort, reasons }: { rows: PlayerRow[]; sort
                 <span className="none">—</span>
               )}
             </td>
-            <td className={`col-notes${flash(p.id, "notes")}`}>
+            <td className={`col-notes${flash(p.id, "notes")}${p.notes.length ? "" : " cell-empty"}`} data-label="Notes">
               {p.notes.length ? (
                 <ul className="notes">
                   {p.notes.map((n) => (
@@ -152,7 +152,7 @@ function PlayersTable({ rows, sort, onSort, reasons }: { rows: PlayerRow[]; sort
 function UnlinkedTable({ rows, reasons }: { rows: UnlinkedRow[]; reasons: Reasons }) {
   const { flashes } = useRoster();
   return (
-    <table className="grid">
+    <table className="grid grid-plain">
       <thead>
         <tr>
           <th className="col-main">Character</th>
@@ -169,9 +169,15 @@ function UnlinkedTable({ rows, reasons }: { rows: UnlinkedRow[]; reasons: Reason
               <CharName char={c} size="lg" />
               <MatchReasons reasons={reasons[c.key]} />
             </td>
-            <td>{className(c.class) || <span className="none">—</span>}</td>
-            <td>{c.rank ?? <span className="none">—</span>}</td>
-            <td className="col-notes">{c.note || <span className="none">—</span>}</td>
+            <td className={className(c.class) ? "" : "cell-empty"} data-label="Class">
+              {className(c.class) || <span className="none">—</span>}
+            </td>
+            <td className={c.rank ? "" : "cell-empty"} data-label="Guild rank">
+              {c.rank ?? <span className="none">—</span>}
+            </td>
+            <td className={`col-notes${c.note ? "" : " cell-empty"}`} data-label="Note">
+              {c.note || <span className="none">—</span>}
+            </td>
           </RowLink>
         ))}
       </tbody>

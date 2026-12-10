@@ -106,9 +106,13 @@ function Talents({ code }: { code: string }) {
   };
   return (
     <div className="talents">
+      <p className="subtle talents-hint">
+        The game's own loadout code for this build. To use it, open your talents in game, choose Import under Loadouts and paste it in.
+        It is not a link, and talent calculator sites may not accept it.
+      </p>
       <code>{code}</code>
       <button type="button" className="btn btn-quiet" onClick={copy}>
-        {copied ? "Copied" : "Copy import string"}
+        {copied ? "Copied" : "Copy loadout code"}
       </button>
     </div>
   );
@@ -196,7 +200,7 @@ export function CharacterSheet({ character, isMain, actions }: { character: Char
           )}
           {d?.talents && (
             <section>
-              <h3>Talents</h3>
+              <h3>Talent loadout</h3>
               <Talents code={d.talents} />
             </section>
           )}
