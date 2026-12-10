@@ -4,7 +4,8 @@
 import { useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import type { Character } from "../api";
-import { armoryUrl, classColor, className, GEAR_SLOTS, QUALITY_COLORS, QUALITY_NAMES, STAT_LABELS, timeAgo } from "../wow";
+import { armoryUrl, noteTitle, classColor, className, GEAR_SLOTS, QUALITY_COLORS, QUALITY_NAMES, STAT_LABELS, timeAgo } from "../wow";
+import { talentBuild } from "../talents";
 import { Panel } from "./ui";
 
 function Fact({ label, children }: { label: string; children: ReactNode }) {
@@ -93,11 +94,12 @@ function Professions({ character }: { character: Character }) {
   );
 }
 
-function Talents({ code }: { code: string }) {
+function Talents({ code, nodes, classFile }: { code?: string; nodes?: string; classFile: string | null }) {
+  const build = talentBuild(classFile, nodes);
   const [copied, setCopied] = useState(false);
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(code);
+      await navigator.clipboard.writeText(code ?? "");
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
@@ -106,19 +108,31 @@ function Talents({ code }: { code: string }) {
   };
   return (
     <div className="talents">
-      <p className="subtle talents-hint">
-        The game's own loadout code for this build. To use it, open your talents in game, choose Import under Loadouts and paste it in.
-        It is not a link, and talent calculator sites may not accept it.
-      </p>
-      <code>{code}</code>
-      <button type="button" className="btn btn-quiet" onClick={copy}>
-        {copied ? "Copied" : "Copy loadout code"}
-      </button>
+      {build ? (
+        <p className="talents-build">
+          <span className="talents-points" title="Points in each talent tree">
+            {build.points.join(" / ")}
+          </span>
+          <a href={build.url} target="_blank" rel="noopener noreferrer">
+            Open in Wowhead's talent calculator <span aria-hidden="true">↗</span>
+          </a>
+        </p>
+      ) : (
+        <p className="subtle talents-hint">
+          A link to Wowhead's talent calculator appears here once this character's player has logged in with addon 1.2.2 or newer.
+        </p>
+      )}
+      {code && (
+        <button type="button" className="btn btn-quiet" onClick={copy} title="The game's own code for this build: in game, open your talents and choose Import under Loadouts">
+          {copied ? "Copied" : "Copy in-game loadout code"}
+        </button>
+      )}
     </div>
   );
 }
 
-export function CharacterSheet({ character, isMain, actions }: { character: Character; isMain?: boolean; actions?: ReactNode }) {
+export function CharacterSheet({ character, isMain, mainName, actions }: { character: Character; isMain?: boolean; mainName?: string; actions?: ReactNode }) {
+  const hover = noteTitle(character.name, character.note, isMain === false ? mainName : undefined);
   const d = character.detail;
   const identity = [d?.race, d?.spec, className(character.class)].filter(Boolean).join(" ");
   const stats = d?.stats ? Object.entries(STAT_LABELS).filter(([k]) => d.stats![k] !== undefined) : [];
@@ -129,7 +143,7 @@ export function CharacterSheet({ character, isMain, actions }: { character: Char
         <div className="sheet-title">
           <span className="sheet-level">{character.level ?? "?"}</span>
           <div>
-            <h2 style={{ color: classColor(character.class) }}>
+            <h2 style={{ color: classColor(character.class) }} title={hover}>
               {character.name}
               {isMain !== undefined && <span className={`tag ${isMain ? "tag-main" : ""}`}>{isMain ? "Main" : "Alt"}</span>}
             </h2>
@@ -152,20 +166,13 @@ export function CharacterSheet({ character, isMain, actions }: { character: Char
         <Fact label="Last seen in">{character.zone || "—"}</Fact>
       </dl>
 
-      {(character.note || character.officerNote) && (
+      {/* The guild note is hover text on the name. Officer notes are sent to the super user only. */}
+      {character.officerNote && (
         <div className="sheet-notes">
-          {character.note && (
-            <blockquote>
-              <span className="label">Guild note</span>
-              {character.note}
-            </blockquote>
-          )}
-          {character.officerNote && (
-            <blockquote className="officer">
-              <span className="label">Officer note</span>
-              {character.officerNote}
-            </blockquote>
-          )}
+          <blockquote className="officer">
+            <span className="label">Officer note</span>
+            {character.officerNote}
+          </blockquote>
         </div>
       )}
 
@@ -198,10 +205,10 @@ export function CharacterSheet({ character, isMain, actions }: { character: Char
               </dl>
             </section>
           )}
-          {d?.talents && (
+          {(d?.talents || d?.talentNodes) && (
             <section>
-              <h3>Talent loadout</h3>
-              <Talents code={d.talents} />
+              <h3>Talents</h3>
+              <Talents code={d.talents} nodes={d.talentNodes} classFile={character.class} />
             </section>
           )}
         </div>

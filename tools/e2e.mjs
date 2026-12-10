@@ -159,6 +159,7 @@ assert.equal(thrall.detail.gear["16"].name, "Sulfuras, Hand of Ragnaros");
 assert.equal(thrall.detail.gear["16"].quality, 5);
 assert.deepEqual(thrall.detail.professions.map((p) => p.name), ["Blacksmithing", "Mining", "Cooking", "Fishing"]);
 assert.equal(thrall.detail.stats.armor, 4321);
+assert.equal(thrall.detail.talentNodes, "104757:2:133715,104772:2:133692,104773:5:133716", "talent nodes, for the Wowhead link");
 assert.equal(thrall.officerNote, undefined, "officer notes hidden from members");
 assert.equal((await mark.json("/api/players/1")).body.characters[0].officerNote, "Founder");
 const uther = (await jaina.json("/api/players/3")).body.characters[0];

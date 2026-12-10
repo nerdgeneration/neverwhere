@@ -108,6 +108,7 @@ elseif NAME == "thrall" then
   all.officer = true
   all.professions = { { "Blacksmithing", 300, 300 }, { "Mining", 287, 300 }, { "Cooking", 150, 225 }, { "Fishing", 75, 150 } }
   all.units = { player = all.me, target = { name = "Uther", level = 60, class = "PALADIN", race = "Human", gear = gearA } }
+  all.talents = { { 104773, 5, 133716 }, { 104772, 2, 133692 }, { 104757, 2, 133715 } }
   all.spells = { [3818] = "Cured Heavy Hide", [10487] = "Thick Armor Kit" }
   all.items = { [2092] = "Worn Dagger" }
   all.recipes = { profession = "Blacksmithing", rank = 300, list = {

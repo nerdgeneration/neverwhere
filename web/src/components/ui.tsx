@@ -25,9 +25,10 @@ export function Button({ variant = "primary", ...props }: ButtonHTMLAttributes<H
 }
 
 /** A character's name in its class colour, with its level. */
-export function CharName({ char, size = "md" }: { char: CharSummary; size?: "md" | "lg" }) {
+/** `title` is the hover text; without one it is the class name. */
+export function CharName({ char, size = "md", title }: { char: CharSummary; size?: "md" | "lg"; title?: string }) {
   return (
-    <span className={`char char-${size}`} title={className(char.class) || undefined}>
+    <span className={`char char-${size}`} title={title ?? (className(char.class) || undefined)}>
       <span className="char-level">{char.level ?? "?"}</span>
       <span className="char-name" style={{ color: classColor(char.class) }}>
         {char.name}

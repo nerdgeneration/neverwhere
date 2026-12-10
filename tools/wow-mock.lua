@@ -145,6 +145,25 @@ end
 function InCombatLockdown() return S.combat or false end
 function UnitAffectingCombat() return S.combat or false end
 function IsEncounterInProgress() return false end
+-- Talents (S.talents = { { node, rank, definition }, ... }), in two trees.
+C_ClassTalents = { GetActiveConfigID = function() return S.talents and 77 or nil end }
+C_Traits = {
+  GenerateImportString = function() return "CIdBa0K/import" end,
+  GetConfigInfo = function() return { treeIDs = { 1, 2 } } end,
+  GetTreeNodes = function(tree)
+    local ids = {}
+    for i, t in ipairs(S.talents) do if (i % 2) + 1 == tree then ids[#ids + 1] = t[1] end end
+    ids[#ids + 1] = 900000 + tree -- a talent with no points
+    return ids
+  end,
+  GetNodeInfo = function(_, node)
+    for _, t in ipairs(S.talents) do if t[1] == node then return { activeRank = t[2], entryIDs = { node + 5 } } end end
+    return { activeRank = 0, entryIDs = {} }
+  end,
+  GetEntryInfo = function(_, entry)
+    for _, t in ipairs(S.talents) do if t[1] + 5 == entry then return { definitionID = t[3] } end end
+  end,
+}
 C_Spell = { GetSpellName = function(id) return S.spells and S.spells[id] end }
 C_Item.GetItemNameByID = function(id) return S.items and S.items[id] end
 

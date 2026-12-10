@@ -52,6 +52,7 @@ export interface CharacterDetail {
   spec?: string;
   ilvl?: number;
   talents?: string;
+  talentNodes?: string;
   gear?: Record<string, GearItem>;
   gearTs?: number;
   professions?: { name: string; rank: number; max: number; primary?: boolean; recipes?: number }[];

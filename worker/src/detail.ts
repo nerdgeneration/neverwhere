@@ -22,6 +22,9 @@ export function sanitizeDetail(v: LuaValue | undefined, clock: number): Characte
   out.spec = str(d.spec, 40) ?? undefined;
   out.ilvl = num(d.ilvl) ?? undefined;
   out.talents = str(d.talents, 2000) ?? undefined;
+  // "node:rank:definition,..." - which talents have points.
+  const nodes = str(d.talentNodes, 2400);
+  if (nodes && /^\d+:\d+(:\d+)?(,\d+:\d+(:\d+)?)*$/.test(nodes)) out.talentNodes = nodes;
 
   if (d.gear && typeof d.gear === "object") {
     const gear: Record<string, GearItem> = {};
@@ -98,6 +101,7 @@ export function mergeDetail(old: CharacterDetail | null, next: CharacterDetail |
     spec: a.spec ?? b.spec,
     ilvl: a.ilvl ?? b.ilvl,
     talents: a.talents ?? b.talents,
+    talentNodes: a.talentNodes ?? b.talentNodes,
     gear: gearFrom.gear,
     gearTs: gearFrom.gearTs,
     professions: profFrom.professions,

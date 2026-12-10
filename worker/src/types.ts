@@ -94,6 +94,7 @@ export interface CharacterDetail {
   spec?: string;
   ilvl?: number;
   talents?: string;
+  talentNodes?: string;
   gear?: Record<string, GearItem>;
   gearTs?: number;
   professions?: Profession[];

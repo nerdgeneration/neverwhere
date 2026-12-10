@@ -102,6 +102,7 @@ export default function Player() {
             key={c.key}
             character={c}
             isMain={c.key === data.main}
+            mainName={data.characters.find((m) => m.key === data.main)?.name}
             actions={
               data.canEdit && (
                 <>

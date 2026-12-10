@@ -83,3 +83,30 @@ describe("logout snapshots from addon 1.1.0", () => {
     expect(list.map((p) => `${p.name} ${p.rank}`)).toEqual(["Tailoring 150", "Cooking 150"]);
   });
 });
+
+import { TALENT_TABLE, talentBuild } from "../../web/src/talents";
+
+describe("Wowhead talent links", () => {
+  it("has the table exactly as copied from Wowhead", () => {
+    // Length and checksum computed in the page the table was read from.
+    let h = 7;
+    for (const ch of TALENT_TABLE) h = (h * 33 + ch.charCodeAt(0)) % 1073741789;
+    expect(TALENT_TABLE.length).toBe(2820);
+    expect(h).toBe(233959349);
+  });
+
+  it("builds the link Wowhead's own code builds for the same nodes", () => {
+    // Wowhead's getTraitNodeBuild gave "vgakgd25-1-003" for these warlock nodes.
+    const build = talentBuild("WARLOCK", "105921:2:135452,105925:5:135456,105905:1,105888:3");
+    expect(build?.url).toBe("https://www.wowhead.com/forever/talent-calc/warlock/vgakgd25-1-003");
+    expect(build?.points).toEqual([7, 1, 3]);
+    expect(talentBuild("WARLOCK", "105921:2,105925:5")?.url).toMatch(/\/warlock\/vgakgd25$/);
+  });
+
+  it("caps ranks and ignores what it does not know", () => {
+    expect(talentBuild("WARLOCK", "105921:9,1:3")?.points).toEqual([2, 0, 0]);
+    expect(talentBuild("WARLOCK", "1:3")).toBeNull();
+    expect(talentBuild("DEATHKNIGHT", "105921:2")).toBeNull();
+    expect(talentBuild("WARLOCK", "")).toBeNull();
+  });
+});

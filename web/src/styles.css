@@ -554,9 +554,6 @@ main {
 .col-main {
   width: 20%;
 }
-.col-alts {
-  width: 26%;
-}
 
 .player-cell {
   display: flex;
@@ -1392,5 +1389,27 @@ h1 .tag-officer {
   }
   .notes {
     max-width: none;
+  }
+}
+
+.talents-build {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 16px;
+  margin: 0 0 12px;
+}
+.talents-points {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Small phones: one alt per line. */
+@media (max-width: 480px) {
+  .alts {
+    flex-direction: column;
+    gap: 6px;
   }
 }

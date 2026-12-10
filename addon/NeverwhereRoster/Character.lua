@@ -88,6 +88,36 @@ local function ReadTalentString()
   return Call(C_Traits and C_Traits.GenerateImportString, configID)
 end
 
+-- Which talents have points, as "node:rank:definition,..." (ascending node
+-- id). The website turns this into a link to Wowhead's talent calculator.
+local function ReadTalentNodes()
+  local T = C_Traits
+  local configID = Call(C_ClassTalents and C_ClassTalents.GetActiveConfigID)
+  if not (configID and T and T.GetConfigInfo and T.GetTreeNodes and T.GetNodeInfo) then return nil end
+  local config = Call(T.GetConfigInfo, configID)
+  if type(config) ~= "table" or type(config.treeIDs) ~= "table" then return nil end
+  local out = {}
+  for _, treeID in ipairs(config.treeIDs) do
+    local nodes = Call(T.GetTreeNodes, treeID)
+    for _, nodeID in ipairs(type(nodes) == "table" and nodes or {}) do
+      local node = Call(T.GetNodeInfo, configID, nodeID)
+      local rank = type(node) == "table" and (node.activeRank or node.currentRank or node.ranksPurchased) or 0
+      if type(rank) == "number" and rank > 0 and #out < 120 then
+        local entryID = type(node.activeEntry) == "table" and node.activeEntry.entryID or (type(node.entryIDs) == "table" and node.entryIDs[1])
+        local entry = entryID and Call(T.GetEntryInfo, configID, entryID)
+        local definition = type(entry) == "table" and entry.definitionID or 0
+        out[#out + 1] = { nodeID, ("%d:%d:%d"):format(nodeID, rank, definition or 0) }
+      end
+    end
+  end
+  -- Nothing read usually means "not loaded yet", not "no talents".
+  if #out == 0 then return nil end
+  table.sort(out, function(a, b) return a[1] < b[1] end)
+  local parts = {}
+  for i, entry in ipairs(out) do parts[i] = entry[2] end
+  return table.concat(parts, ",")
+end
+
 -- Snapshot of the logged-in character, stored account-wide so the website
 -- knows every character that belongs to the person uploading.
 --
@@ -122,6 +152,7 @@ function NS.SnapshotSelf(reason)
   d.sex = Call(UnitSex, "player") or d.sex
   d.spec = ReadSpec() or d.spec
   d.talents = ReadTalentString() or d.talents
+  d.talentNodes = ReadTalentNodes() or d.talentNodes
 
   local gear, complete, count = NS.ReadGear("player")
   local gearTrusted = count > 0 or reason == "gear" or not (d.gear and next(d.gear))

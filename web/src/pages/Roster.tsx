@@ -4,9 +4,9 @@ import { api, type PlayerRow, type UnlinkedRow } from "../api";
 import { Avatar, CharName, Loading, Notice, OfficerMark } from "../components/ui";
 import { useRoster } from "../live";
 import { fold, matchReasons, parseQuery, professionWords, type SearchIndex } from "../search";
-import { className, timeAgo } from "../wow";
+import { className, noteTitle, timeAgo } from "../wow";
 
-type SortKey = "name" | "main" | "alts" | "notes";
+type SortKey = "name" | "main" | "alts";
 type Sort = { key: SortKey; dir: 1 | -1 };
 
 /** Why each shown row matched the search, beyond what the grid shows. */
@@ -31,10 +31,6 @@ function comparePlayers(a: PlayerRow, b: PlayerRow, sort: Sort): number {
       break;
     case "alts":
       r = b.alts.length - a.alts.length;
-      break;
-    case "notes":
-      if (!a.notes.length || !b.notes.length) return a.notes.length ? -1 : b.notes.length ? 1 : byName;
-      r = a.notes[0].note.localeCompare(b.notes[0].note);
       break;
   }
   return (r || byName) * sort.dir;
@@ -84,6 +80,12 @@ function MatchReasons({ reasons }: { reasons?: string[] }) {
   );
 }
 
+/** Hover text for one of a player's characters; guild notes only show here. */
+function hover(p: PlayerRow, c: { name: string }): string | undefined {
+  const note = p.notes.find((n) => n.name === c.name)?.note;
+  return noteTitle(c.name, note, p.main && p.main.name !== c.name ? p.main.name : undefined);
+}
+
 function PlayersTable({ rows, sort, onSort, reasons }: { rows: PlayerRow[]; sort: Sort; onSort: (k: SortKey) => void; reasons: Reasons }) {
   const { flashes } = useRoster();
   const flash = (id: string, col: string) => (flashes.has(`${id}:${col}`) ? " flash" : "");
@@ -94,7 +96,6 @@ function PlayersTable({ rows, sort, onSort, reasons }: { rows: PlayerRow[]; sort
           <HeaderCell label="Discord name" sortKey="name" sort={sort} onSort={onSort} className="col-name" />
           <HeaderCell label="Guild main" sortKey="main" sort={sort} onSort={onSort} className="col-main" />
           <HeaderCell label="Guild alts" sortKey="alts" sort={sort} onSort={onSort} className="col-alts" />
-          <HeaderCell label="Notes" sortKey="notes" sort={sort} onSort={onSort} className="col-notes" />
           <th className="col-go" />
         </tr>
       </thead>
@@ -115,29 +116,15 @@ function PlayersTable({ rows, sort, onSort, reasons }: { rows: PlayerRow[]; sort
               </div>
             </td>
             <td className={`col-main${flash(p.id, "main")}`}>
-              {p.main ? <CharName char={p.main} size="lg" /> : <span className="none">No character yet</span>}
+              {p.main ? <CharName char={p.main} size="lg" title={hover(p, p.main)} /> : <span className="none">No character yet</span>}
             </td>
             <td className={`col-alts${flash(p.id, "alts")}${p.alts.length ? "" : " cell-empty"}`} data-label="Alts">
               {p.alts.length ? (
                 <div className="alts">
                   {p.alts.map((a) => (
-                    <CharName key={a.key} char={a} />
+                    <CharName key={a.key} char={a} title={hover(p, a)} />
                   ))}
                 </div>
-              ) : (
-                <span className="none">—</span>
-              )}
-            </td>
-            <td className={`col-notes${flash(p.id, "notes")}${p.notes.length ? "" : " cell-empty"}`} data-label="Notes">
-              {p.notes.length ? (
-                <ul className="notes">
-                  {p.notes.map((n) => (
-                    <li key={n.name}>
-                      {n.name !== p.main?.name && <span className="note-who">{n.name}: </span>}
-                      {n.note}
-                    </li>
-                  ))}
-                </ul>
               ) : (
                 <span className="none">—</span>
               )}
@@ -158,7 +145,6 @@ function UnlinkedTable({ rows, reasons }: { rows: UnlinkedRow[]; reasons: Reason
           <th className="col-main">Character</th>
           <th>Class</th>
           <th>Guild rank</th>
-          <th className="col-notes">Note</th>
           <th className="col-go" />
         </tr>
       </thead>
@@ -166,7 +152,7 @@ function UnlinkedTable({ rows, reasons }: { rows: UnlinkedRow[]; reasons: Reason
         {rows.map((c) => (
           <RowLink key={c.key} to={`/character/${encodeURIComponent(c.key)}`} label={`${c.name}, open details`}>
             <td className={`col-main${flashes.has(`${c.key}:level`) ? " flash" : ""}`}>
-              <CharName char={c} size="lg" />
+              <CharName char={c} size="lg" title={noteTitle(c.name, c.note)} />
               <MatchReasons reasons={reasons[c.key]} />
             </td>
             <td className={className(c.class) ? "" : "cell-empty"} data-label="Class">
@@ -174,9 +160,6 @@ function UnlinkedTable({ rows, reasons }: { rows: UnlinkedRow[]; reasons: Reason
             </td>
             <td className={c.rank ? "" : "cell-empty"} data-label="Guild rank">
               {c.rank ?? <span className="none">—</span>}
-            </td>
-            <td className={`col-notes${c.note ? "" : " cell-empty"}`} data-label="Note">
-              {c.note || <span className="none">—</span>}
             </td>
           </RowLink>
         ))}

@@ -93,6 +93,16 @@ export function timeAgo(ts: number | null | undefined): string {
 }
 
 /** "Elômië Nelore" -> the character's page on Blizzard's WoW: Forever Armory. */
+/**
+ * Hover text for a character's name. Guild notes are only ever shown this
+ * way: "Gazlowe alt of Thrall: bank alt".
+ */
+export function noteTitle(name: string, note?: string | null, altOf?: string | null): string | undefined {
+  const text = (note ?? "").trim();
+  if (!altOf && !text) return undefined;
+  return `${name}${altOf ? ` alt of ${altOf}` : ""}${text ? `: ${text}` : ""}`;
+}
+
 export function armoryUrl(name: string): string {
   const slug = name.trim().toLowerCase().split(/\s+/).join("-");
   return `https://worldofwarcraft.blizzard.com/en-gb/forever/eu/armory/character/${encodeURIComponent(slug)}`;
